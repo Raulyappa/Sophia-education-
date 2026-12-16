@@ -1,3 +1,4 @@
+
 name: Build SOPHIA EDUCATION APK
 
 on:
@@ -27,12 +28,13 @@ jobs:
         run: |
           unzip -q SophiaEducation_Project.zip -d extracted
           test -f extracted/SophiaEducation/settings.gradle.kts
+          echo "android.newDsl=false" >> extracted/SophiaEducation/gradle.properties
 
       - name: Build APK
         working-directory: extracted/SophiaEducation
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -41,3 +43,4 @@ jobs:
           path: extracted/SophiaEducation/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+          
