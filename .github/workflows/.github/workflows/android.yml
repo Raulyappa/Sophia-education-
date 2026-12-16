@@ -1,0 +1,44 @@
+name: Build SOPHIA EDUCATION APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q SophiaEducation_Project.zip -d extracted
+          test -f extracted/SophiaEducation/settings.gradle.kts
+
+      - name: Build Android APK
+        working-directory: extracted/SophiaEducation
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOPHIA-EDUCATION-APK
+          path: extracted/SophiaEducation/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+          
